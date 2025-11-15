@@ -15,5 +15,18 @@
     "expo-sqlite"
   ],
   "name": "PhanTanDuy_22678601_THCK",
-  "slug": "PhanTanDuy_22678601_THCK"
+  "slug": "PhanTanDuy_22678601_THCK",
+  "extra": {
+    "router": {
+      "origin": "https://n"
+    },
+    "eas": {
+      "projectId": "1e1145ca-13a3-49e8-9301-2b9108ad0f38"
+    }
+  },
+  "expo": {
+    "android": {
+      "package": "com.tanduy2744.PhanTanDuy_22678601_THCK"
+    }
+  }
 }
