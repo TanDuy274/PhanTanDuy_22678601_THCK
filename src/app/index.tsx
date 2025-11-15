@@ -1,3 +1,4 @@
+// ... import các thư viện giống như trước
 import React, { useState } from "react";
 import {
   View,
@@ -26,6 +27,8 @@ export default function App() {
     setSearchText,
     watchedFilter,
     setWatchedFilter,
+    importMovies,
+    error,
   } = useMovies();
 
   const [addModalVisible, setAddModalVisible] = useState(false);
@@ -40,6 +43,9 @@ export default function App() {
     { label: "Đã xem", value: "watched" },
     { label: "Chưa xem", value: "unwatched" },
   ]);
+
+  // URL input
+  const [apiUrl, setApiUrl] = useState("https://mockapi.io/...");
 
   const handleLongPress = (movie: Movie) => {
     setSelectedMovie(movie);
@@ -96,6 +102,7 @@ export default function App() {
   return (
     <View style={styles.container}>
       <Button title="Thêm phim +" onPress={() => setAddModalVisible(true)} />
+      <View style={{ height: 10 }} />
 
       {/* Search Input */}
       <TextInput
@@ -106,7 +113,7 @@ export default function App() {
       />
 
       {/* Filter Dropdown */}
-      <View style={{ marginBottom: 10, zIndex: 100 }}>
+      <View style={{ zIndex: 1000, marginBottom: 10 }}>
         <Text style={styles.filterLabel}>Filter:</Text>
         <DropDownPicker
           open={openFilter}
@@ -120,14 +127,24 @@ export default function App() {
           }}
           setItems={setFilterItems}
           containerStyle={{ height: 40 }}
-          style={{ backgroundColor: "#fff", borderColor: "#ccc" }}
-          dropDownContainerStyle={{
-            backgroundColor: "#fff",
-            borderColor: "#ccc",
-          }}
+          style={styles.dropdown}
+          dropDownContainerStyle={styles.dropdownContainer}
         />
       </View>
 
+      {/* API URL Input + Import Button */}
+      <View style={{ marginBottom: 10 }}>
+        <TextInput
+          placeholder="Nhập URL API"
+          value={apiUrl}
+          onChangeText={setApiUrl}
+          style={[styles.searchInput, { marginBottom: 5 }]}
+        />
+        <Button title="Import từ API" onPress={() => importMovies(apiUrl)} />
+        {error && <Text style={styles.errorText}>{error}</Text>}
+      </View>
+
+      {/* Movie List */}
       {movies.length === 0 ? (
         <View style={styles.center}>
           <Text>Chưa có phim nào trong danh sách.</Text>
@@ -141,6 +158,7 @@ export default function App() {
         />
       )}
 
+      {/* Modals */}
       <AddMovieModal
         visible={addModalVisible}
         onClose={() => setAddModalVisible(false)}
@@ -169,10 +187,12 @@ const styles = StyleSheet.create({
     borderColor: "#ccc",
     padding: 10,
     borderRadius: 8,
-    marginVertical: 10,
+    marginVertical: 5,
     backgroundColor: "#fff",
   },
   filterLabel: { fontWeight: "bold", marginBottom: 5 },
+  dropdown: { backgroundColor: "#fff", borderColor: "#ccc" },
+  dropdownContainer: { backgroundColor: "#fff", borderColor: "#ccc" },
   item: {
     padding: 15,
     marginVertical: 5,
@@ -195,4 +215,5 @@ const styles = StyleSheet.create({
   watchedItem: { backgroundColor: "#f0f0f0" },
   watchedText: { textDecorationLine: "line-through", color: "#888" },
   deleteButton: { marginLeft: 10 },
+  errorText: { color: "red", marginTop: 5 },
 });

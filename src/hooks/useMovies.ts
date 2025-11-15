@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { runQuery, selectAll } from "../db";
+import { db, runQuery, selectAll } from "../db";
 
 export interface Movie {
   id: number;
@@ -18,7 +18,9 @@ export function useMovies() {
   const [watchedFilter, setWatchedFilter] = useState<
     "all" | "watched" | "unwatched"
   >("all");
+  const [error, setError] = useState<string | null>(null);
 
+  // Load tất cả phim từ SQLite
   const loadMovies = async () => {
     setLoading(true);
     try {
@@ -37,20 +39,20 @@ export function useMovies() {
     loadMovies();
   }, []);
 
-  // ✅ toggle watched
+  // Toggle watched state
   const toggleWatched = async (id: number, currentWatched: number) => {
     try {
       await runQuery(`UPDATE movies SET watched = ? WHERE id = ?`, [
         currentWatched ? 0 : 1,
         id,
       ]);
-      loadMovies(); // refresh
+      loadMovies();
     } catch (err) {
       console.error("Toggle watched error:", err);
     }
   };
 
-  // ✅ delete movie
+  // Delete movie
   const deleteMovie = async (id: number) => {
     try {
       await runQuery(`DELETE FROM movies WHERE id = ?`, [id]);
@@ -60,7 +62,7 @@ export function useMovies() {
     }
   };
 
-  // ✅ filteredMovies dùng useMemo để tối ưu
+  // Filter & search movies (useMemo để tối ưu)
   const filteredMovies = useMemo(() => {
     return movies.filter((movie) => {
       const matchesSearch = movie.title
@@ -76,6 +78,36 @@ export function useMovies() {
     });
   }, [movies, searchText, watchedFilter]);
 
+  const importMovies = async (url: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("API trả về lỗi");
+      const data: { title: string; year?: number; rating?: number }[] =
+        await res.json();
+
+      const existingMovies = movies.map((m) => `${m.title}_${m.year}`);
+
+      for (const movie of data) {
+        const key = `${movie.title}_${movie.year || ""}`;
+        if (!existingMovies.includes(key)) {
+          await runQuery(
+            `INSERT INTO movies (title, year, rating, watched, created_at) VALUES (?, ?, ?, 0, ?)`,
+            [movie.title, movie.year || null, movie.rating || null, Date.now()]
+          );
+        }
+      }
+
+      await loadMovies();
+    } catch (err) {
+      console.error(err);
+      setError("Lỗi khi import phim từ API");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     movies: filteredMovies,
     loading,
@@ -86,5 +118,7 @@ export function useMovies() {
     setSearchText,
     watchedFilter,
     setWatchedFilter,
+    importMovies,
+    error,
   };
 }
