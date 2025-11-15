@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { selectAll } from "../db";
+import { runQuery, selectAll } from "../db";
 
 export interface Movie {
   id: number;
@@ -32,5 +32,18 @@ export function useMovies() {
     loadMovies();
   }, []);
 
-  return { movies, loading, loadMovies };
+  // ✅ toggle watched
+  const toggleWatched = async (id: number, currentWatched: number) => {
+    try {
+      await runQuery(`UPDATE movies SET watched = ? WHERE id = ?`, [
+        currentWatched ? 0 : 1,
+        id,
+      ]);
+      loadMovies(); // refresh
+    } catch (err) {
+      console.error("Toggle watched error:", err);
+    }
+  };
+
+  return { movies, loading, loadMovies, toggleWatched };
 }
