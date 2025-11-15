@@ -45,5 +45,15 @@ export function useMovies() {
     }
   };
 
-  return { movies, loading, loadMovies, toggleWatched };
+  // ✅ delete movie
+  const deleteMovie = async (id: number) => {
+    try {
+      await runQuery(`DELETE FROM movies WHERE id = ?`, [id]);
+      loadMovies();
+    } catch (err) {
+      console.error("Delete movie error:", err);
+    }
+  };
+
+  return { movies, loading, loadMovies, toggleWatched, deleteMovie };
 }
