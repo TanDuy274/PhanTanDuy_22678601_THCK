@@ -10,12 +10,15 @@ import {
 } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
 import { initMoviesTable } from "@/dbSetup";
-import { useMovies } from "@/hooks/useMovies";
+import { Movie, useMovies } from "@/hooks/useMovies";
 import AddMovieModal from "@/components/AddMovieModal";
+import EditMovieModal from "@/components/EditMovieModal";
 
 export default function App() {
   const { movies, loading, loadMovies, toggleWatched } = useMovies();
-  const [modalVisible, setModalVisible] = useState(false);
+  const [addModalVisible, setAddModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
   if (loading) {
     return (
@@ -26,9 +29,15 @@ export default function App() {
     );
   }
 
-  const renderItem = ({ item }: { item: any }) => (
+  const handleLongPress = (movie: Movie) => {
+    setSelectedMovie(movie);
+    setEditModalVisible(true);
+  };
+
+  const renderItem = ({ item }: { item: Movie }) => (
     <TouchableOpacity
       onPress={() => toggleWatched(item.id, item.watched)}
+      onLongPress={() => handleLongPress(item)}
       style={[styles.item, item.watched ? styles.watched : null]}
     >
       <Text style={[styles.title, item.watched ? styles.watchedText : null]}>
@@ -43,7 +52,7 @@ export default function App() {
 
   return (
     <View style={{ flex: 1, paddingTop: 50 }}>
-      <Button title="Thêm phim +" onPress={() => setModalVisible(true)} />
+      <Button title="Thêm phim +" onPress={() => setAddModalVisible(true)} />
 
       {movies.length === 0 ? (
         <View style={styles.center}>
@@ -58,9 +67,16 @@ export default function App() {
       )}
 
       <AddMovieModal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
+        visible={addModalVisible}
+        onClose={() => setAddModalVisible(false)}
         onAdded={loadMovies}
+      />
+
+      <EditMovieModal
+        visible={editModalVisible}
+        onClose={() => setEditModalVisible(false)}
+        movie={selectedMovie}
+        onUpdated={loadMovies}
       />
     </View>
   );
