@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { runQuery, selectAll } from "../db";
 
 export interface Movie {
@@ -13,6 +13,11 @@ export interface Movie {
 export function useMovies() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+
+  const [searchText, setSearchText] = useState<string>("");
+  const [watchedFilter, setWatchedFilter] = useState<
+    "all" | "watched" | "unwatched"
+  >("all");
 
   const loadMovies = async () => {
     setLoading(true);
@@ -55,5 +60,31 @@ export function useMovies() {
     }
   };
 
-  return { movies, loading, loadMovies, toggleWatched, deleteMovie };
+  // ✅ filteredMovies dùng useMemo để tối ưu
+  const filteredMovies = useMemo(() => {
+    return movies.filter((movie) => {
+      const matchesSearch = movie.title
+        .toLowerCase()
+        .includes(searchText.toLowerCase());
+      const matchesFilter =
+        watchedFilter === "all"
+          ? true
+          : watchedFilter === "watched"
+          ? movie.watched === 1
+          : movie.watched === 0;
+      return matchesSearch && matchesFilter;
+    });
+  }, [movies, searchText, watchedFilter]);
+
+  return {
+    movies: filteredMovies,
+    loading,
+    loadMovies,
+    toggleWatched,
+    deleteMovie,
+    searchText,
+    setSearchText,
+    watchedFilter,
+    setWatchedFilter,
+  };
 }
